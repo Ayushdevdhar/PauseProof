@@ -1,0 +1,6 @@
+{
+  "name": "PauseProof",
+  "description": "PauseProof checks suspicious messages and links. Messages are processed by the PauseProof server and Google Gemini; extracted links may be checked with PhishTank.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
