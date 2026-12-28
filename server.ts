@@ -239,7 +239,15 @@ async function createApp() {
       // PhishTank receives only extracted URLs, never the full message. Its failures are non-fatal.
       const [aiResult, phishTankResult] = await Promise.all([
         // A Gemini outage must not stop the independent layers.
-        analyzeMessageWithGemini(message, channel, hostnames).catch(() => null),
+        Promise.race([
+          analyzeMessageWithGemini(message, channel, hostnames),
+          // Never let a slow AI reply hold back the other checks.
+          new Promise<never>((_, reject) => setTimeout(() => reject({ code: 'AI_TIMEOUT' }), 10_000).unref()),
+        ]).catch((err) => {
+          // Log only the reason, never the submitted message or the key.
+          console.error('[PauseProof] AI layer failed:', err?.code ?? err?.name ?? 'unknown');
+          return null;
+        }),
         checkUrlsWithPhishTank(extractedUrls),
       ]);
 
