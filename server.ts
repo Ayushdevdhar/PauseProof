@@ -279,6 +279,9 @@ async function createApp() {
         : 'clear';
       const aiFlag = aiResult ? ['high', 'medium'].includes(aiResult.aiRiskAssessment) : null;
       const detection = decideSignal(intel, rules.detected, aiFlag);
+      // A link that does not match the named organisation's official domain is scored as High Risk.
+      const mismatch = domainResult.claimedOrg !== null && domainResult.checks.some((c) => c.status === 'mismatch');
+      if (mismatch) Object.assign(detection, { state: 'confirmed', score: 100 });
       if (rules.detected) {
         mergedWarnings.push(...rules.hits.map((h) => ({
           category: h.category, title: `Rule check: ${h.title}`, evidence: h.evidence, severity: 'medium' as const,
@@ -298,7 +301,9 @@ async function createApp() {
         overallRisk: level,
         riskLabel: SIGNAL_LABELS[detection.state],
         riskHeadline: SIGNAL_LABELS[detection.state],
-        riskSummary: aiResult?.riskSummary ?? 'AI analysis was unavailable. These results come from the independent checks.',
+        riskSummary: mismatch
+          ? `The link does not match the official domain of ${domainResult.claimedOrg?.name}.`
+          : aiResult?.riskSummary ?? 'AI analysis was unavailable. These results come from the independent checks.',
         meterPercentage: detection.score ?? 0,
         organization: {
           claimedName: domainResult.claimedOrgName,
