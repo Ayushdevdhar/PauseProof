@@ -12,7 +12,7 @@ const STEPS = [
     number: '02',
     title: 'Rule Checks',
     description:
-      'Our rules look for deceptive domains, secret or fee requests, prizes and time pressure. A detection scores 60%.',
+      'Our rules look for deceptive domains, secret or fee requests, prizes and time pressure. A detection scores 60%. A link that does not match the named organisation’s official domain scores 100%.',
     icon: ClipboardPaste,
   },
   {
