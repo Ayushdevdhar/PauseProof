@@ -15,7 +15,7 @@ import {
   type ChannelType,
 } from '../shared/schemas';
 
-const REQUEST_TIMEOUT_MS = 25_000;
+const REQUEST_TIMEOUT_MS = 45_000;
 
 export default function App() {
   const [channel, setChannel] = useState<ChannelType>('sms');
