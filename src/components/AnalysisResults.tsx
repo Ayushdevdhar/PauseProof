@@ -146,37 +146,29 @@ export function AnalysisResults({
       className="pb-14 lg:pb-20 bg-light-background scroll-mt-20 animate-panel-enter"
     >
       <div className="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col gap-6">
-        {/* A. Overall Risk Assessment */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl p-6 sm:p-8 flex flex-col gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-light-on-surface-variant">
-                <span>A. Overall Risk Assessment</span>
-                <span aria-hidden="true">·</span>
-                <span className="uppercase">{result.channel}</span>
-                <span aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums">
-                  Checked {result.analyzedAt}
-                </span>
-              </div>
-              <h2 className="font-headline text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-light-primary text-balance">
-                {result.riskHeadline}
-              </h2>
-              <p className="text-sm sm:text-[15px] leading-relaxed text-light-on-surface-variant max-w-[65ch]">
-                {result.riskSummary}
-              </p>
+        {/* A. Overall Risk Assessment: verdict, next steps, then score */}
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-2xl overflow-hidden">
+          <div role="status" className={`p-6 sm:p-8 flex items-start gap-4 ${riskBadgeStyles}`}>
+            <RiskIcon className="w-10 h-10 shrink-0" aria-hidden="true" />
+            <div className="flex flex-col gap-1.5 min-w-0">
+              <span className="text-xs font-medium">
+                <span className="uppercase">{result.channel}</span> · Checked {result.analyzedAt}
+              </span>
+              <h2 className="font-headline text-2xl sm:text-3xl font-bold text-balance">{result.riskLabel}</h2>
+              <p className="text-sm sm:text-[15px] leading-relaxed">{result.riskSummary}</p>
             </div>
-
-            <span
-              role="status"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide shrink-0 ${riskBadgeStyles}`}
-            >
-              <RiskIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{result.riskLabel}</span>
-            </span>
           </div>
-
-          <SignalPanel detection={result.detection} />
+          <div className="p-6 sm:p-8 flex flex-col gap-5">
+            <div>
+              <h3 className="font-headline text-lg font-bold text-light-primary">What to do now</h3>
+              <ol className="mt-2 list-decimal pl-5 flex flex-col gap-1 text-sm sm:text-[15px] text-light-on-surface">
+                {result.recommendedActions.slice(0, 3).map((action) => (
+                  <li key={action}>{action}</li>
+                ))}
+              </ol>
+            </div>
+            <SignalPanel detection={result.detection} />
+          </div>
         </div>
 
         {/* B. Organization Identification & C. Domain Comparison */}

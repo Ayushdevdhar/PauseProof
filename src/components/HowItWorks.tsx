@@ -1,33 +1,26 @@
-import { ClipboardPaste, Sparkles, ShieldCheck, Lightbulb } from 'lucide-react';
+import { ClipboardPaste, Sparkles, ShieldCheck, } from 'lucide-react';
 
 const STEPS = [
   {
     number: '01',
-    title: 'Paste Safely',
+    title: 'Known Threats',
     description:
-      'Submit a suspicious SMS, WhatsApp text, email, or link. Links are extracted strictly as plain text and never opened.',
-    icon: ClipboardPaste,
-  },
-  {
-    number: '02',
-    title: 'Analyze Language',
-    description:
-      'Server-side AI inspects urgency, impersonation, threats, and requests for OTPs, UPI PINs, or upfront fees.',
-    icon: Sparkles,
-  },
-  {
-    number: '03',
-    title: 'Verify Domains',
-    description:
-      'A separate deterministic engine compares normalized hostnames against official Indian bank, UPI, telecom, gov, and courier domains.',
+      'PhishTank looks up links against reported phishing pages. A confirmed match scores 100%. No match does not mean safe.',
     icon: ShieldCheck,
   },
   {
-    number: '04',
-    title: 'Act With Clarity',
+    number: '02',
+    title: 'Rule Checks',
     description:
-      'Read quoted evidence, domain match status, uncertainty notes, and practical Indian safety recommendations.',
-    icon: Lightbulb,
+      'Our rules look for deceptive domains, secret or fee requests, prizes and time pressure. A detection scores 60%.',
+    icon: ClipboardPaste,
+  },
+  {
+    number: '03',
+    title: 'AI Context',
+    description:
+      'Gemini reads the wording and intent. If only the AI is concerned, it is marked unconfirmed and gets no score.',
+    icon: Sparkles,
   },
 ];
 
@@ -43,12 +36,11 @@ export function HowItWorks() {
             How It Works
           </h2>
           <p className="text-base sm:text-lg text-light-on-surface-variant max-w-xl text-pretty">
-            Combining AI context understanding with deterministic official domain
-            verification.
+            Paste a message or link. Three separate checks look at it, then you see the result, the evidence and what to do next. Links are never opened.
           </p>
         </div>
 
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 items-stretch">
+        <div className="relative grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-6 items-stretch">
           <div
             className="hidden lg:block absolute top-11 left-16 right-16 h-px bg-light-outline-variant"
             aria-hidden="true"

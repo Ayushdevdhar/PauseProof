@@ -42,8 +42,9 @@ export function SignalPanel({ detection }: { detection: AnalyzeResponse['detecti
           </li>
         ))}
       </ul>
-      <div className="flex flex-col gap-2 rounded-lg border border-light-outline-variant p-3 text-xs text-light-primary">
-        <p className="font-semibold">Rule checks: test results (not a rating of this input)</p>
+      <details className="rounded-lg border border-light-outline-variant p-3 text-xs text-light-primary">
+        <summary className="cursor-pointer font-semibold">Rule checks: test results (not a rating of this input)</summary>
+        <div className="mt-2 flex flex-col gap-2">
         {TESTED.map(([name, value]) => (
           <div key={name}>
             <div className="flex justify-between"><span>{name}</span><span className="tabular-nums">{value}%</span></div>
@@ -52,6 +53,7 @@ export function SignalPanel({ detection }: { detection: AnalyzeResponse['detecti
         ))}
         <p className="text-light-on-surface-variant">Tested on older SMS spam only, not on links, phishing or AI results. Calling every message safe would score about 87.7% accuracy.</p>
       </div>
+      </details>
       <p className="text-xs text-light-on-surface-variant">This is a detection level, not a probability of fraud. No result guarantees safety.</p>
     </div>
   );
