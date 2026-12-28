@@ -5,7 +5,7 @@ import {
   type GeminiAnalysis,
 } from '../shared/schemas.ts';
 
-const GEMINI_MODEL = 'gemini-helium';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 const RESPONSE_JSON_SCHEMA = {
   type: 'object',
@@ -165,6 +165,26 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// The model is not told the length limits, so shorten long fields instead of discarding the whole answer.
+function clipToLimits(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const o = raw as Record<string, unknown>;
+  const cut = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : v);
+  const list = (v: unknown, n: number, f: (x: unknown) => unknown) => (Array.isArray(v) ? v.slice(0, n).map(f) : v);
+  return {
+    ...o,
+    riskHeadline: cut(o.riskHeadline, 120),
+    riskSummary: cut(o.riskSummary, 400),
+    whySuspicious: cut(o.whySuspicious, 900),
+    uncertaintyNote: cut(o.uncertaintyNote, 350),
+    safeNextSteps: list(o.safeNextSteps, 8, (x) => cut(x, 260)),
+    warnings: list(o.warnings, 10, (x) => {
+      const w = (x ?? {}) as Record<string, unknown>;
+      return { ...w, title: cut(w.title, 120), explanation: cut(w.explanation, 300), evidence: cut(w.evidence, 200) };
+    }),
+  };
+}
+
 export async function analyzeMessageWithGemini(
   message: string,
   channel: ChannelType,
@@ -197,7 +217,7 @@ export async function analyzeMessageWithGemini(
         system_instruction: SYSTEM_INSTRUCTION,
         store: false,
         generation_config: {
-          thinking_level: 'low',
+          thinking_level: 'minimal',
         },
         response_format: {
           type: 'text',
@@ -226,7 +246,7 @@ export async function analyzeMessageWithGemini(
         );
       }
 
-      const validated = GeminiAnalysisSchema.safeParse(parsedJson);
+      const validated = GeminiAnalysisSchema.safeParse(clipToLimits(parsedJson));
       if (!validated.success) {
         throw new AnalyzerError(
           'The AI response did not pass safety schema validation. Please try again.',
